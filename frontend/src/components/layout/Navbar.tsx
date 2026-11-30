@@ -8,6 +8,7 @@ export const Navbar: React.FC = () => {
   const { logout, user } = useAuth();
   const { devices, selectedDevice, selectedDeviceId, setSelectedDeviceId, getStatusColor } = useDevice();
   const [logoError, setLogoError] = useState(false);
+  const [ledlLogoError, setLedlLogoError] = useState(false);
 
   const statusStyle = selectedDevice
     ? getStatusColor(selectedDevice.status)
@@ -40,6 +41,14 @@ export const Navbar: React.FC = () => {
                 IoT Energy Monitoring
               </div>
             </div>
+            {!ledlLogoError && (
+              <img
+                src="/ledl_logo.png"
+                alt="LEDL Logo"
+                className="hidden lg:block h-9 w-auto object-contain border-l border-slate-300 pl-3"
+                onError={() => setLedlLogoError(true)}
+              />
+            )}
           </div>
 
           {/* Exactly Three Navigation Tabs */}

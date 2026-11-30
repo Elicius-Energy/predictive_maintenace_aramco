@@ -10,6 +10,7 @@ export const Login: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  const [ledlLogoError, setLedlLogoError] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -34,18 +35,28 @@ export const Login: React.FC = () => {
         
         {/* Brand Header */}
         <div className="text-center">
-          {!logoError ? (
-            <img
-              src="/Elicius_Logo.png"
-              alt="Elicius Energy Logo"
-              className="h-16 mx-auto object-contain"
-              onError={() => setLogoError(true)}
-            />
-          ) : (
-            <div className="inline-flex items-center justify-center h-14 px-4 rounded-lg bg-[#1F3A8A] text-white font-bold text-xl tracking-wider">
-              Elicius
-            </div>
-          )}
+          <div className="flex items-center justify-center gap-4">
+            {!logoError ? (
+              <img
+                src="/Elicius_Logo.png"
+                alt="Elicius Energy Logo"
+                className="h-16 object-contain"
+                onError={() => setLogoError(true)}
+              />
+            ) : (
+              <div className="inline-flex items-center justify-center h-14 px-4 rounded-lg bg-[#1F3A8A] text-white font-bold text-xl tracking-wider">
+                Elicius
+              </div>
+            )}
+            {!ledlLogoError && (
+              <img
+                src="/ledl_logo.png"
+                alt="LEDL Logo"
+                className="h-14 object-contain border-l border-slate-300 pl-4"
+                onError={() => setLedlLogoError(true)}
+              />
+            )}
+          </div>
           <h2 className="mt-4 text-2xl font-bold tracking-tight text-[#1F3A8A]">
             Elicius Energy Private Limited
           </h2>
