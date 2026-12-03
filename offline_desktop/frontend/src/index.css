@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+/* ══════════════════════════════════════════════════════════════
+   Elicius Energy IoT Monitoring Theme
+   – White background
+   – Elicius Navy primary accent (#1F3A8A)
+   – Status colors: Green, Amber, Red, Grey only
+   – High contrast, generous spacing, legible large typography
+   ══════════════════════════════════════════════════════════════ */
+
+@theme {
+  --color-elicius-navy: #1F3A8A;
+  --color-elicius-navy-hover: #1E3A8A;
+  --color-elicius-navy-light: #EEF2FF;
+  --color-accent-cyan: #0891B2;
+  --color-accent-violet: #7C3AED;
+  --color-accent-coral: #EA580C;
+  --color-status-green: #16A34A;
+  --color-status-amber: #D97706;
+  --color-status-red: #DC2626;
+  --color-status-grey: #64748B;
+  --color-surface-white: #FFFFFF;
+  --color-surface-bg: #F8FAFC;
+  --color-surface-card: #FFFFFF;
+  --color-border-subtle: #E2E8F0;
+  --color-text-main: #0F172A;
+  --color-text-muted: #64748B;
+}
+
+@layer base {
+  :root {
+    color: #0F172A;
+    background-color: #F8FAFC;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Surfaces layered over the plant backdrop.
+   The photograph is deliberately veiled so it reads as texture
+   only — data panels stay near-opaque for chart legibility.
+   ══════════════════════════════════════════════════════════════ */
+@layer components {
+  /* Primary content surface: cards, banners, panels */
+  .surface-card {
+    background-color: rgb(255 255 255 / 0.88);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
+  }
+
+  /* Secondary surface: inset strips and summary tiles inside a card */
+  .surface-inset {
+    background-color: rgb(248 250 252 / 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
+  }
+
+  /* Interactive controls: parameter tabs, preset buttons, chips */
+  .surface-control {
+    background-color: rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    backdrop-filter: blur(10px) saturate(130%);
+  }
+
+  /* Chart plot area — almost opaque so plotted lines stay crisp */
+  .surface-chart {
+    background-color: rgb(255 255 255 / 0.96);
+  }
+
+  /* Navigation chrome */
+  .surface-nav {
+    background-color: rgb(255 255 255 / 0.82);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  /* Dashboard accents add color while keeping metric text and chart areas clear. */
+  .dashboard-page {
+    background-image:
+      radial-gradient(ellipse at 4% 0%, rgb(14 165 233 / 0.09), transparent 30rem),
+      radial-gradient(ellipse at 96% 16%, rgb(139 92 246 / 0.08), transparent 28rem);
+  }
+
+  .dashboard-status {
+    box-shadow: 0 12px 32px -25px rgb(15 23 42 / 0.5);
+  }
+
+  .metric-card {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px -22px rgb(15 23 42 / 0.55);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--metric-accent);
+  }
+
+  .metric-card::after {
+    content: '';
+    position: absolute;
+    width: 84px;
+    height: 84px;
+    right: -30px;
+    top: -38px;
+    border-radius: 50%;
+    background: var(--metric-wash);
+    pointer-events: none;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -22px rgb(15 23 42 / 0.55);
+  }
+
+  .metric-voltage { --metric-accent: #0EA5E9; --metric-wash: rgb(14 165 233 / 0.12); }
+  .metric-current { --metric-accent: #8B5CF6; --metric-wash: rgb(139 92 246 / 0.12); }
+  .metric-power { --metric-accent: #F97316; --metric-wash: rgb(249 115 22 / 0.13); }
+  .metric-energy { --metric-accent: #10B981; --metric-wash: rgb(16 185 129 / 0.13); }
+  .metric-factor { --metric-accent: #EC4899; --metric-wash: rgb(236 72 153 / 0.11); }
+  .metric-frequency { --metric-accent: #6366F1; --metric-wash: rgb(99 102 241 / 0.12); }
+
+  .dashboard-panel {
+    box-shadow: 0 12px 32px -26px rgb(15 23 42 / 0.5);
+  }
+
+  .summary-grid {
+    background-image: linear-gradient(120deg, rgb(224 242 254 / 0.62), rgb(245 243 255 / 0.62) 55%, rgb(236 253 245 / 0.65));
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Subtle transitions */
+.transition-smooth {
+  transition: all 0.2s ease-in-out;
+}

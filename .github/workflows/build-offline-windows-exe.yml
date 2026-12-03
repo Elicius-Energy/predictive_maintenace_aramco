@@ -1,0 +1,92 @@
+name: Build Offline Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'offline_desktop/**'
+      - '.github/workflows/build-offline-windows-exe.yml'
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: offline_desktop/frontend/package-lock.json
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: offline_desktop/requirements-desktop.txt
+
+      - name: Build Offline Frontend Bundle
+        working-directory: offline_desktop/frontend
+        run: |
+          npm ci
+          npm run build
+          if (Test-Path ..\backend\frontend_dist) { Remove-Item -Recurse -Force ..\backend\frontend_dist }
+          Copy-Item -Recurse -Force dist ..\backend\frontend_dist
+
+      - name: Install Python Desktop Dependencies
+        working-directory: offline_desktop
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-desktop.txt
+
+      - name: Run Offline Backend Unit Tests & Headless Smoke Check
+        working-directory: offline_desktop
+        env:
+          PYTHONPATH: ${{ github.workspace }}\offline_desktop\backend
+        run: |
+          pytest backend/tests -q
+          python desktop_main.py --headless-check
+
+      - name: Freeze Windows .EXE via PyInstaller
+        working-directory: offline_desktop
+        run: |
+          pyinstaller EliciusEnergyOffline.spec --noconfirm --clean
+
+      - name: Smoke-Test Compiled Windows .EXE Binary
+        working-directory: offline_desktop
+        run: |
+          $p = Start-Process -FilePath ".\dist\EliciusEnergyOffline\EliciusEnergyOffline.exe" -ArgumentList "--headless-check" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            throw "Frozen EliciusEnergyOffline.exe --headless-check exited with code $($p.ExitCode)"
+          }
+
+      - name: Build Windows Setup Installer (.exe) via Inno Setup
+        working-directory: offline_desktop
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+          }
+          & $iscc "installer\EliciusOfflineSetup.iss"
+
+      - name: Zip Portable Folder
+        working-directory: offline_desktop/dist
+        run: |
+          Compress-Archive -Path EliciusEnergyOffline -DestinationPath EliciusEnergyOffline_Portable_Win64.zip -Force
+
+      - name: Upload Windows Installer (.exe) Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Elicius_Energy_Offline_Setup_Exe
+          path: offline_desktop/dist_installer/Elicius_Energy_Offline_Setup.exe
+          retention-days: 30
+
+      - name: Upload Portable Windows Bundle (.zip) Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EliciusEnergyOffline_Portable_Win64
+          path: offline_desktop/dist/EliciusEnergyOffline_Portable_Win64.zip
+          retention-days: 30

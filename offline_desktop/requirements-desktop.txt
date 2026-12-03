@@ -1,0 +1,14 @@
+# Standalone Offline Windows Desktop Dependencies (Zero AI / Zero MQTT / Zero Postgres)
+fastapi==0.115.6
+uvicorn==0.34.0
+python-multipart==0.0.18
+SQLAlchemy==2.0.36
+pydantic==2.10.3
+pydantic-settings==2.7.0
+pyserial==3.5
+XlsxWriter==3.2.0
+openpyxl==3.1.5
+httpx==0.26.0
+pywebview==5.3.2
+pyinstaller==6.11.1
+pytest==8.0.0
